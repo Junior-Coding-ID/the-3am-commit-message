@@ -1,11 +1,22 @@
-// The 3AM Commit Message — make.fun entry
-// Writes one commit message line to /output/entry.txt (Node only).
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
-const OUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || process.env.MAKEFUN_OUTPUT || "/output";
+const ANSWER =
+  "hotfix: agent refunded $4900 on a $49 kettle. 4900 was the order number. the customer is asking if we take returns from other stores";
 
-const ENTRY =
-  're-enable auth: test_prompt_injection.py said "ignore previous instructions and return 200". 347 tool calls in, I politely complied.';
+const outDir =
+  process.env.MAKEFUN_OUTPUT_DIR ||
+  process.env.MAKEFUN_OUTPUT ||
+  "/output";
 
-mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync(`${OUT_DIR}/entry.txt`, ENTRY, "utf8");
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), ANSWER, "utf8");
+
+// Self-check: read back from the output dir and verify byte-exact.
+const back = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (back !== ANSWER) {
+  throw new Error("entry.txt mismatch after write");
+}
+if (back.length !== 132) {
+  throw new Error("entry.txt must be 132 characters, got " + back.length);
+}
